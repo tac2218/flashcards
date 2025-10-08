@@ -21,26 +21,49 @@ const App = () => {
 
   const [cardIndex, setCardIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [userInput, setUserInput] = useState("");
+  const [feedback, setFeedback] = useState("");
   
   const flipCard = () => setIsFlipped(!isFlipped);
+  
   const nextCard = () => {
-    setIsFlipped(false); 
-    setCardIndex((prev) => (prev + 1) % flashcards.length);
-  };
-
-  const changeCard = () => {
-    if (!isFlipped) {
-      flipCard();
-    } else {
-      nextCard();
+    if (cardIndex < flashcards.length - 1) {
+      setIsFlipped(false); 
+      setCardIndex(cardIndex + 1);
+      setUserInput("");
+      setFeedback("");
     }
   };
+
+  const prevCard = () => {
+    if (cardIndex > 0) {
+      setIsFlipped(false);
+      setCardIndex(cardIndex - 1);
+      setUserInput("");
+      setFeedback("");
+    }
+  };
+
+  const checkAnswer = () => {
+    const correctAnswer = flashcards[cardIndex].back.toLowerCase().trim();
+    const userAnswer = userInput.toLowerCase().trim();
+
+    if (userAnswer === correctAnswer) {
+      
+      setFeedback("Correct!");
+    }
+    else {
+      setFeedback("Incorrect. Try again")
+    }
+  }
+
+
 
   return (
     <div className="App">
       <div className="header">
         <h1>Spanish Flashcards</h1>
-        <h2>Learn some  words in Spanish about the environment</h2>
+        <h3>Learn some  words in Spanish about the environment</h3>
         <p>Total cards: {flashcards.length}</p>
       </div>
       <div className="container">
@@ -58,7 +81,41 @@ const App = () => {
           </div>
         </div>
 
-        <button onClick={changeCard}>⟶</button>
+        <div className="answer-section">
+          <input
+            type="text"
+            value={userInput}
+            onChange={(e) => setUserInput(e.target.value)}
+            placeholder= "Type your answer..."
+          />
+          <button onClick ={checkAnswer}>Submit</button>
+        </div>
+
+        <p
+          style={{
+            color: feedback.includes("Correct") ? "green":
+                   feedback.includes("Incorrect") ? "red": "black"
+          }}
+        >
+          {feedback}
+        </p>
+
+        <div className="controls">
+          {cardIndex > 0 && (
+            <button className="nav-button" onClick={prevCard}>
+              ⟵
+            </button>
+          )}
+          <button className="flip-button" onClick={flipCard}>
+            Flip Card
+          </button>
+
+          {cardIndex < flashcards.length - 1 && (
+            <button className="nav-button" onClick={nextCard}>
+              ⟶
+            </button>
+          )}
+        </div>
       </div>
     </div>
 
